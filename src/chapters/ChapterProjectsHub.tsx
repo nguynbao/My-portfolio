@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
 import {
   CheckCircle2,
@@ -147,6 +148,109 @@ export function ChapterProjectsHub({lang, c11Sport, cMebi, cSoarig}: ChapterProj
   ];
 
   const activeProject = cards.find((c) => c.id === activeId) ?? null;
+  const portalTarget =
+    typeof document !== 'undefined'
+      ? document.getElementById('story-portal-root') ?? document.body
+      : null;
+
+  const popupNode = (
+    <AnimatePresence>
+      {activeProject && (
+        <motion.section
+          key={`popup-${activeProject.id}`}
+          className="story-popup-backdrop"
+          data-popup-open="true"
+          data-scroll-lock="true"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProject.title}
+          initial={prefersReduced ? false : {opacity: 0}}
+          animate={{opacity: 1}}
+          exit={{opacity: 0}}
+          transition={{duration: 0.18}}
+          onClick={() => setActiveId(null)}>
+          <motion.article
+            className="story-popup-panel"
+            data-scroll-lock="true"
+            initial={prefersReduced ? false : {opacity: 0, scale: 0.93, y: 20}}
+            animate={{opacity: 1, scale: 1, y: 0}}
+            exit={prefersReduced ? {opacity: 0} : {opacity: 0, scale: 0.95, y: 14}}
+            transition={{type: 'spring', stiffness: 260, damping: 24}}
+            onMouseEnter={clearCloseTimer}
+            onMouseLeave={scheduleClose}
+            onClick={(e) => e.stopPropagation()}>
+            <VStack gap={4}>
+              <HStack hAlign="between" vAlign="center" gap={3}>
+                <HStack gap={2} vAlign="center" wrap="wrap">
+                  <Icon icon={activeProject.icon} size="md" color="accent" />
+                  <Heading level={3}>{activeProject.title}</Heading>
+                  <Badge variant={activeProject.badgeVariant} label={activeProject.badge} />
+                </HStack>
+                <IconButton
+                  variant="secondary"
+                  size="sm"
+                  label="Close"
+                  icon={<Icon icon={X} size="sm" />}
+                  onClick={() => setActiveId(null)}
+                />
+              </HStack>
+
+              <Divider />
+
+              <section className="story-split-even">
+                <VStack gap={3}>
+                  <section className="story-media-frame">
+                    <img
+                      src={activeProject.image}
+                      alt={activeProject.title}
+                      className="story-showcase-img"
+                    />
+                  </section>
+                  <VStack gap={2}>
+                    {activeProject.fullStory.map((p, idx) => (
+                      <RichHighlightText key={idx} text={p} type="body" color="primary" />
+                    ))}
+                  </VStack>
+                  <Text
+                    type="supporting"
+                    className="story-quote-block"
+                    color="secondary"
+                    display="block">
+                    {activeProject.fullQuote}
+                  </Text>
+                  <HStack gap={1.5} wrap="wrap">
+                    {activeProject.tags.map((tag) => (
+                      <Badge key={tag} variant="blue" label={tag} />
+                    ))}
+                  </HStack>
+                </VStack>
+
+                <VStack gap={3}>
+                  {activeProject.fullSections.map((sec) => (
+                    <Card key={sec.heading} className="story-glass-card" padding={3}>
+                      <VStack gap={1.5}>
+                        <Text type="body" weight="bold" color="accent">
+                          {sec.heading}
+                        </Text>
+                        {sec.items.map((item, iIdx) => (
+                          <HStack key={iIdx} gap={1.5} vAlign="start">
+                            <Icon icon={CheckCircle2} size="xsm" color="success" />
+                            <Text type="supporting" color="secondary" display="block">
+                              {item}
+                            </Text>
+                          </HStack>
+                        ))}
+                      </VStack>
+                    </Card>
+                  ))}
+                </VStack>
+              </section>
+            </VStack>
+          </motion.article>
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <VStack gap={3}>
@@ -243,103 +347,8 @@ export function ChapterProjectsHub({lang, c11Sport, cMebi, cSoarig}: ChapterProj
         })}
       </section>
 
-      {/* Centered Spotlight Popup Modal */}
-      <AnimatePresence>
-        {activeProject && (
-          <motion.section
-            key={`popup-${activeProject.id}`}
-            className="story-popup-backdrop"
-            data-popup-open="true"
-            data-scroll-lock="true"
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeProject.title}
-            initial={prefersReduced ? false : {opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
-            transition={{duration: 0.18}}
-            onClick={() => setActiveId(null)}>
-            <motion.article
-              className="story-popup-panel"
-              data-scroll-lock="true"
-              initial={prefersReduced ? false : {opacity: 0, scale: 0.93, y: 20}}
-              animate={{opacity: 1, scale: 1, y: 0}}
-              exit={prefersReduced ? {opacity: 0} : {opacity: 0, scale: 0.95, y: 14}}
-              transition={{type: 'spring', stiffness: 260, damping: 24}}
-              onMouseEnter={clearCloseTimer}
-              onMouseLeave={scheduleClose}
-              onClick={(e) => e.stopPropagation()}>
-              <VStack gap={4}>
-                <HStack hAlign="between" vAlign="center" gap={3}>
-                  <HStack gap={2} vAlign="center" wrap="wrap">
-                    <Icon icon={activeProject.icon} size="md" color="accent" />
-                    <Heading level={3}>{activeProject.title}</Heading>
-                    <Badge variant={activeProject.badgeVariant} label={activeProject.badge} />
-                  </HStack>
-                  <IconButton
-                    variant="secondary"
-                    size="sm"
-                    label="Close"
-                    icon={<Icon icon={X} size="sm" />}
-                    onClick={() => setActiveId(null)}
-                  />
-                </HStack>
-
-                <Divider />
-
-                <section className="story-split-even">
-                  <VStack gap={3}>
-                    <section className="story-media-frame">
-                      <img
-                        src={activeProject.image}
-                        alt={activeProject.title}
-                        className="story-showcase-img"
-                      />
-                    </section>
-                    <VStack gap={2}>
-                      {activeProject.fullStory.map((p, idx) => (
-                        <RichHighlightText key={idx} text={p} type="body" color="primary" />
-                      ))}
-                    </VStack>
-                    <Text
-                      type="supporting"
-                      className="story-quote-block"
-                      color="secondary"
-                      display="block">
-                      {activeProject.fullQuote}
-                    </Text>
-                    <HStack gap={1.5} wrap="wrap">
-                      {activeProject.tags.map((tag) => (
-                        <Badge key={tag} variant="blue" label={tag} />
-                      ))}
-                    </HStack>
-                  </VStack>
-
-                  <VStack gap={3}>
-                    {activeProject.fullSections.map((sec) => (
-                      <Card key={sec.heading} className="story-glass-card" padding={3}>
-                        <VStack gap={1.5}>
-                          <Text type="body" weight="bold" color="accent">
-                            {sec.heading}
-                          </Text>
-                          {sec.items.map((item, iIdx) => (
-                            <HStack key={iIdx} gap={1.5} vAlign="start">
-                              <Icon icon={CheckCircle2} size="xsm" color="success" />
-                              <Text type="supporting" color="secondary" display="block">
-                                {item}
-                              </Text>
-                            </HStack>
-                          ))}
-                        </VStack>
-                      </Card>
-                    ))}
-                  </VStack>
-                </section>
-              </VStack>
-            </motion.article>
-          </motion.section>
-        )}
-      </AnimatePresence>
+      {/* Centered Spotlight Popup Modal rendered into viewport-level portal */}
+      {portalTarget ? createPortal(popupNode, portalTarget) : popupNode}
     </VStack>
   );
 }

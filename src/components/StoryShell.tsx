@@ -1,6 +1,6 @@
 import {type ReactNode, type RefObject, useState} from 'react';
 import {motion, useReducedMotion} from 'framer-motion';
-import {BookOpen, Compass, Languages, Moon, Sun} from 'lucide-react';
+import {ArrowLeft, ArrowRight, BookOpen, Compass, Languages, Moon, Sun} from 'lucide-react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -163,7 +163,7 @@ export function StoryShell({
         {children}
       </main>
 
-      {/* Right-Side Chapter Indicator Rail */}
+      {/* Right-Side Chapter Indicator Rail (Desktop >= 1180px) */}
       <nav className="story-side-rail" aria-label={copy.nav.chaptersLabel}>
         {copy.chaptersMeta.map((meta) => (
           <button
@@ -177,6 +177,34 @@ export function StoryShell({
           />
         ))}
       </nav>
+
+      {/* Compact Mobile/Tablet Bottom Chapter Dock (< 1180px) */}
+      <nav className="story-mobile-dock" aria-label={copy.nav.chaptersLabel}>
+        <HStack gap={2} vAlign="center">
+          <IconButton
+            variant="ghost"
+            size="sm"
+            label={copy.nav.prevChapter}
+            icon={<Icon icon={ArrowLeft} size="sm" />}
+            isDisabled={currentChapter === 0}
+            onClick={() => onSelectChapter(Math.max(0, currentChapter - 1))}
+          />
+          <Text type="code" size="xsm" weight="semibold" color="primary" hasTabularNumbers>
+            {activeMeta.code} · {activeMeta.shortTitle}
+          </Text>
+          <IconButton
+            variant="primary"
+            size="sm"
+            label={copy.nav.nextChapter}
+            icon={<Icon icon={ArrowRight} size="sm" />}
+            isDisabled={currentChapter === totalChapters - 1}
+            onClick={() => onSelectChapter(Math.min(totalChapters - 1, currentChapter + 1))}
+          />
+        </HStack>
+      </nav>
+
+      {/* Portal target outside transformed deck stage so fixed popups anchor to viewport */}
+      <section id="story-portal-root" />
 
       {/* Chapter Index Drawer */}
       <Drawer

@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import {Layers} from 'lucide-react';
 import {Badge} from '@astryxdesign/core/Badge';
+import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Icon} from '@astryxdesign/core/Icon';
-import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {SplitTextReveal, StaggerReveal} from '../components/MotionPrimitives';
@@ -32,15 +32,17 @@ export function Chapter6Toolkit({data}: Chapter6Props) {
           </Text>
         </VStack>
 
-        <SegmentedControl
-          label="Toolkit categories"
-          size="sm"
-          value={filter}
-          onChange={(val) => setFilter(val as 'all' | ToolkitItem['category'])}>
+        <HStack gap={1.5} wrap="wrap">
           {data.categories.map((cat) => (
-            <SegmentedControlItem key={cat.id} value={cat.id} label={cat.label} />
+            <Button
+              key={cat.id}
+              size="sm"
+              variant={filter === cat.id ? 'primary' : 'secondary'}
+              label={cat.label}
+              onClick={() => setFilter(cat.id)}
+            />
           ))}
-        </SegmentedControl>
+        </HStack>
       </HStack>
 
       <section className="story-grid-4">
